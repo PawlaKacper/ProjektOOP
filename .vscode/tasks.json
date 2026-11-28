@@ -9,6 +9,7 @@
                 "-g",
                 "${fileDirname}\\main.cpp",
                 "${fileDirname}\\plansza.cpp",
+                "${fileDirname}\\statek.cpp",
                 "-o",
                 "${fileDirname}\\${fileBasenameNoExtension}.exe"
             ],

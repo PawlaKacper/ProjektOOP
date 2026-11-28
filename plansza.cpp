@@ -1,24 +1,32 @@
 #include "plansza.h"
+#include "statek.h"
 #include <iostream>
-#include <math.h>
 
 using namespace std;
 
-Plansza::Plansza() : wymiary_{10, 10}
+Plansza::Plansza() : Plansza(10,10,4,5)
 {
 }
 
-Plansza::Plansza(int xdim, int ydim) : wymiary_{xdim, ydim}
+Plansza::Plansza(int xdim, int ydim, int Min, int Statek) : wymiary_{xdim, ydim}, jednostki(nullptr), liczbaJednostek(0)
 {
-    komorki = new int *[ydim];
+    komorki = new Komorka *[ydim];
     for (int i = 0; i < ydim; i++)
     {
-        komorki[i] = new int[xdim];
+        komorki[i] = new Komorka[xdim];
         for (int j = 0; j < xdim; j++)
         {
-            komorki[i][j] = 4;
+            komorki[i][j].stan = BAZOWA;
+            komorki[i][j].obiekt = nullptr;
         }
     }
+    liczbaJednostek = Min + ((Statek*(Statek+1)*(Statek+2))/6);
+    liczbaZapisanychJednostek =0;
+    jednostki = new Jednostka*[liczbaJednostek];
+    for(int i = 0; i < liczbaJednostek; i++){
+        jednostki[i] = nullptr;
+    }
+
 }
 
 Plansza::~Plansza()
@@ -28,6 +36,12 @@ Plansza::~Plansza()
         delete[] komorki[i];
     }
     delete[] komorki;
+
+    for (int i = 0; i < wymiary_[0]; i++)
+    {
+        delete[] jednostki[i];
+    }
+    delete[] jednostki;
 }
 
 int Plansza::szerokosc()
@@ -40,9 +54,16 @@ int Plansza::wysokosc()
     return wymiary_[1];
 }
 
-int Plansza::getKomorki(int x, int y)
-{
-    return komorki[x][y];
+void Plansza::dodajJednostke(Jednostka* j){
+
+    jednostki[liczbaZapisanychJednostek] = j;
+    liczbaZapisanychJednostek++;
+
+    int x = j->getPozycjaX(0);
+    int y = j->getPozycjaY(0);
+
+    komorki[y][x].stan = static_cast<StanKomorki>(j->getTyp());
+    komorki[y][x].obiekt = j;
 }
 
 void Plansza::wyswietl()
@@ -73,29 +94,39 @@ void Plansza::wyswietl()
             {
                 if (wymiary_[0] > 9)
                     cout << " ";
-                // cout << "O ";
-                if (komorki[wiersz][kol] == 1) // wyswietlamy status komórki O-bazowo, X-zatopiony, x-trafiony, #-pudło, E-error
-                {
-                    cout << "O ";
-                }
-                else if (komorki[wiersz][kol] == 2)
-                {
-                    cout << "X ";
-                }
-                else if (komorki[wiersz][kol] == 3)
-                {
-                    cout << "x ";
-                }
-                else if (komorki[wiersz][kol] == 4)
-                {
-                    cout << "# ";
-                }
-                else
-                {
-                    cout << "E ";
+                switch(komorki[wiersz][kol].stan){
+                    case BAZOWA:
+                        cout << "O ";
+                        break;
+                    case TRAFIONY:
+                        cout << "x ";
+                        break;
+                    case ZATOPIONY:
+                        cout << "X ";
+                        break;
+                    case STATEK:
+                        cout << "# ";
+                        break;
+                    case MINA:
+                        cout << "g ";
+                        break;
+                    case PUDLO:
+                        cout << "* ";
+                        break;
+                    default:
+                        cout << "? ";
+                        break;
                 }
             }
         }
         cout << endl;
     }
 }
+
+// int Plansza::getKomorki(int x, int y)
+// {
+//     return komorki[x][y];
+// }
+
+
+

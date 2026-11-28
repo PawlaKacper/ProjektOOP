@@ -1,33 +1,38 @@
 #ifndef PLANSZA
 #define PLANSZA
 
+#include "statek.h"
+
 class Plansza
 {
 private:
+    enum StanKomorki{
+        MINA,
+        STATEK,
+        BAZOWA,
+        ZATOPIONY,
+        TRAFIONY,
+        PUDLO
+    };
+    struct Komorka{
+        StanKomorki stan;
+        Jednostka* obiekt;
+    };
     const int wymiary_[2];
-    int **komorki;
+    Komorka **komorki;
+    Jednostka** jednostki;
+    int liczbaJednostek;
+    int liczbaZapisanychJednostek;
 
 public:
     int szerokosc();
     int wysokosc();
     void wyswietl();
-    int getKomorki(int x, int y);
+    void dodajJednostke(Jednostka* j);
+    //int getKomorki(int x, int y);
     Plansza();
-    Plansza(int xdim, int ydim);
+    Plansza(int xdim, int ydim, int Min, int Statek);
     ~Plansza();
-};
-
-class Statek
-{
-private:
-    float stanKadluba_;
-    int liczbaGrodzi_;
-    int straconeGrodzie_;
-
-public:
-    float getKadlub();
-    int getGrodzie();
-    int getStracone();
 };
 
 #endif
