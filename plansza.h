@@ -1,7 +1,7 @@
 #ifndef PLANSZA
 #define PLANSZA
 
-#include "statek.h"
+#include "jednostki.h"
 
 class Plansza
 {

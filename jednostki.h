@@ -1,5 +1,5 @@
-#ifndef STATECZEK
-#define STATECZEK
+#ifndef JEDNOSTKI
+#define JEDNOSTKI
 
 class Jednostka
 {

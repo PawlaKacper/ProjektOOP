@@ -1,6 +1,6 @@
 #include <iostream>
 #include "plansza.h"
-#include "statek.h"
+#include "jednostki.h"
 #include <cstdlib>
 #include <math.h>
 
@@ -41,6 +41,8 @@ int main()
     }
 
     system("cls");
+
+    
     player.wyswietl();
 
     return 0;

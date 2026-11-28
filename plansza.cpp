@@ -1,5 +1,5 @@
 #include "plansza.h"
-#include "statek.h"
+#include "jednostki.h"
 #include <iostream>
 
 using namespace std;
