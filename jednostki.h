@@ -40,6 +40,7 @@ class Jednostka
         virtual Typ getTyp() const = 0; 
         int getPozycjaX(int n);
         int getPozycjaY(int n);
+        void setPozycja(int x, int y, int n);
         virtual Orientacja getOrienacja() const = 0;
         virtual ~Jednostka();
         Jednostka(int x, int y, int rozmiar);

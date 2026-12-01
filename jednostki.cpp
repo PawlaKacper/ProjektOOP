@@ -14,11 +14,11 @@ Jednostka::Jednostka(int x, int y, int rozmiar){
     
 }
 
-int Jednostka::getPozycjaX(int n){
+int Jednostka::getPozycjaX(int n){//Przedział 0...xSize-1
     return pozycje_[n].x;
 }
 
-int Jednostka::getPozycjaY(int n){
+int Jednostka::getPozycjaY(int n){//Przedział 0...ySize-1
     return pozycje_[n].y;
 }
 
@@ -38,6 +38,10 @@ int Jednostka::getRozmiar(){
     return rozmiar_;
 }
 
+void Jednostka::setPozycja(int x, int y, int n){
+    pozycje_[n] = {x,y};
+}
+
 Mina::Mina(int x, int y) : Jednostka(x, y, 1){
 }
 
@@ -51,8 +55,12 @@ Orientacja Mina::getOrienacja() const{
 
 Statek::Statek(int x, int y, int rozmiar, Orientacja orientacja) : Jednostka(x, y, rozmiar){
     orientacja_ = orientacja;
-    for(int i =0; i<rozmiar; i++){
-
+    for(int i = 0; i<rozmiar; i++){
+        if(orientacja == POZIOM){
+            setPozycja(x+i,y,i);
+            continue;
+        }
+        setPozycja(x,y+i,i);
     }
 }
 

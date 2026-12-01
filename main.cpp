@@ -9,13 +9,30 @@
 
 using namespace std;
 
-int maksStatek(int Pole);
+//int maksStatek(int Pole);
+int maksStatek(int x, int y);
+int miejsceNaStatki(int x, int nty=1);
 bool czyCosWOkolicy(int x, int y, int statek, int xPlansza, int yPlansza, Orientacja orientacja, Plansza* p);
 
 int main()
 {
+    //Zmieniamy na wieksza czcionkę
+    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+
+    CONSOLE_FONT_INFOEX cfi;
+    cfi.cbSize = sizeof(cfi);
+    cfi.nFont = 0;
+    cfi.dwFontSize.X = 0;
+    cfi.dwFontSize.Y = 24;
+    cfi.FontFamily = FF_DONTCARE;
+    cfi.FontWeight = FW_NORMAL;
+    wcscpy_s(cfi.FaceName, L"Consolas");
+    SetCurrentConsoleFontEx(hConsole, FALSE, &cfi);
+
+
     //inicjalizacja planszy i 'randomizera'
     srand(time(0));
+    cout << miejsceNaStatki(5);
     int xSize, ySize;
     do{
         std::cout << "Podaj szerokosc i wysokosc planszy (5-25):";
@@ -23,32 +40,47 @@ int main()
         cin >> ySize;
     }while(!(xSize>=5 && xSize<=25 && ySize >=5 && ySize<=25));
     
-    //wyliczanie liczby min i statków
+
+
+    //obliczenie liczby min i statków
     int liczbaMin = ceil((xSize*ySize)/24);
     std::cout << "Liczba Min: " << liczbaMin << endl;
-    int najwiekszyStatek = maksStatek(xSize*ySize);
+    //int najwiekszyStatek = maksStatek(xSize*ySize);
+    int najwiekszyStatek = maksStatek(xSize, ySize);
     std::cout << "Maks Statek: " << najwiekszyStatek << "-kratkowy"<< endl;
     int liczbaStatkow = ceil(najwiekszyStatek * (najwiekszyStatek+1) /2);
+
+
 
     //tworzenie plansz
     Plansza player(xSize, ySize, liczbaMin, liczbaStatkow);
     Plansza bot(xSize, ySize, liczbaMin, liczbaStatkow);
 
 
-    int x,y; //zmienne jakimi posluguje sie do umieszczania statkow,min, strzelania;
+    int x,y; //zmienne do pobierania koordynatów od usera i bota;
     
     
     //wczytywanie od użytkownika polożenia min
     system("cls");
     for(int i=1; i <= liczbaMin; i++){
         do{
-        player.wyswietl();
+        bot.wyswietl();
         std::cout << "\nPodaj koordy " << i << " miny:";
         cin >> x;
         cin >> y;
+        for(int j=0; j < i; j++){
+            if(bot.ileZapisanychJednostek() > j){
+                Jednostka* potencjalnaMina = bot.getJednostki(j);
+                int xJednostki = potencjalnaMina->getPozycjaX(0) + 1;
+                int yJednostki = potencjalnaMina->getPozycjaY(0) + 1;
+                if(potencjalnaMina->getTyp() == Jednostka::Typ::MINA && xJednostki == x && yJednostki == y){
+                     x = -1;
+                }
+            }
+        }
+        system("cls");
         }while(x< 1 || x > xSize || y< 1 || y > ySize);
 
-        system("cls");
         bot.dodajJednostke(new Mina(x-1,y-1));
     }
 
@@ -71,9 +103,22 @@ int main()
                 if(orientacja == POZIOM){
                     if(i==0)
                         std::cout <<"    ";
-                    std::cout <<"#";
+                    if(i==0){
+                        std::cout << "\033[30;48;5;58m" <<"#"<< "\033[0m";
+                    }else{
+                        std::cout << "\033[31m" << "#" << "\033[0m";
+                    }
+                    if(i==aktualnaWielkoscStatku-1)
+                        cout << endl;
                 }else{
-                    std::cout<<"    #\n";
+                    if(i==0){
+                        std::cout << "    " << "\033[30;48;5;58m" <<"#"<< "\033[0m";
+                    }else{
+                        std::cout << "\033[31m" << "    #" << "\033[0m";
+                    }
+                    if(i!=aktualnaWielkoscStatku-1){
+                        std::cout<<"\n";
+                    }
                 }
             }
 
@@ -106,12 +151,24 @@ int main()
             }
     }
     
+
+
     //bot kladzie graczowi miny;
     for(int i=1; i <= liczbaMin; i++){
-        
-        x = rand() % xSize + 1;
-        y = rand() % ySize + 1;
-
+        do{
+        x = rand()*123 % xSize + 1;
+        y = rand()*123 % ySize + 1;
+            for(int j=0; j < i; j++){
+                if(bot.ileZapisanychJednostek() > j){
+                    Jednostka* potencjalnaMina = bot.getJednostki(j);
+                    int xJednostki = potencjalnaMina->getPozycjaX(0) + 1;
+                    int yJednostki = potencjalnaMina->getPozycjaY(0) + 1;
+                    if(potencjalnaMina->getTyp() == Jednostka::Typ::MINA && xJednostki == x && yJednostki == y){
+                        x = -1;
+                    }
+                }
+            }
+        }while(x > 1);
         player.dodajJednostke(new Mina(x-1,y-1));
     }
     
@@ -120,7 +177,6 @@ int main()
     aktualnaWielkoscStatku = najwiekszyStatek-lStatkowProg+1;
     cout << "Kladziemy Statki!\n";
     Sleep(1000);
-    
     for(int i=1; i <= liczbaStatkow; i++){
         int lProb = 0;
         while(true){
@@ -174,49 +230,68 @@ int main()
     cout << "Polozylismy Statki!\n";
     Sleep(1000);
 
+    //wyswietlam efekt po wprowadzeniu pozycji
     system("cls");
     cout << "Player: \n\n";   
     player.wyswietl();
     cout << "Bot: \n\n";
     bot.wyswietl();
 
-    cout << "\nPodaj koordy do strzału:";
-    cin >> x;
-    cin >> y;
-    bot.strzal(x,y);
-    system("cls");
-    bot.wyswietl();
-    cout << "\nPodaj koordy do strzału:";
-    cin >> x;
-    cin >> y;
-    bot.strzal(x,y);
-    system("cls");
-    bot.wyswietl();
-    cout << "\nPodaj koordy do strzału:";
-    cin >> x;
-    cin >> y;
-    bot.strzal(x,y);
-    system("cls");
-    bot.wyswietl();
+    bool loopActive = true;
+    while(loopActive){
+        cout << "\nPodaj koordy do strzału:";
+        cin >> x;
+        cin >> y;
+        if(x == -1){
+            loopActive = false;
+        }
+        bot.strzal(x,y);
+        system("cls");
+        bot.wyswietl();
+        if(bot.czyPrzegrana()){
+            cout << "\n\nKONIEC GRY!\nPlayer wygral.";
+            break;
+        }
+    }
 
-    std::cout << "iughneiurgejrgejiogr";
+    cout << "iughneiurgejrgejiogr";
     return 0;
 }
 
-int maksStatek(int Pole){
-    int zgadywanaWielkosc = 1;
-    int sumaZajetychKomorek;
-    while(true){
-        sumaZajetychKomorek = zgadywanaWielkosc*(zgadywanaWielkosc+1)*(zgadywanaWielkosc+2)/6;
-        if(sumaZajetychKomorek > Pole*0.3){
-            if(sumaZajetychKomorek > Pole*0.35){
-                return zgadywanaWielkosc-1;
-            }
-            return zgadywanaWielkosc;
+int maksStatek(int x, int y){
+    int maks = (x+y)/2;
+    while(maks >= 2){
+        int miejsceNa1Masztowce = x*y - miejsceNaStatki(maks);
+        if(miejsceNa1Masztowce > (maks-1)*3){
+            return maks;
         }
-        zgadywanaWielkosc++;
+        maks--;
     }
+    return 2;
+}
+// int maksStatek(int Pole){
+//     int zgadywanaWielkosc = 1;
+//     while(true){
+//         int sumaZajetychKomorek = zgadywanaWielkosc*(zgadywanaWielkosc+1)*(zgadywanaWielkosc+2)/6;
+//         if(sumaZajetychKomorek > Pole*0.3){
+//             if(sumaZajetychKomorek > Pole*0.35){
+//                 int komorkiNa1Masztowce = Pole - miejsceNaStatki(zgadywanaWielkosc-1);
+//                 //if(ceil(komorkiNa1Masztowce / 3) < (zgadywanaWielkosc-1)){ //Sprawdzam czy da rade nie zmiescic statkow na planszy
+//                  //   return zgadywanaWielkosc-2;
+//                 //}
+//                 return zgadywanaWielkosc-1;
+//             }
+//             return zgadywanaWielkosc;
+//         }
+//         zgadywanaWielkosc++;
+//     }
+// }
 
+int miejsceNaStatki(int x, int nty){
+    if(x == 2){
+        return (2+2)*3 * nty; 
+    }
+    return (x+2)*3*nty + miejsceNaStatki(x-1, nty+1);
 }
 
 bool czyCosWOkolicy(int x, int y,int statek, int xPlansza, int yPlansza, Orientacja orientacja, Plansza* p){
