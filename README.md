@@ -1,3 +1,6 @@
+## Diagram klas (UML)
+
+```mermaid
 classDiagram
     class Jednostka {
         <<abstract>>
@@ -92,3 +95,4 @@ classDiagram
     Plansza ..> StanKomorki : używa
     Jednostka ..> Stan : używa
     Jednostka ..> Typ : używa
+```
