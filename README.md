@@ -1,4 +1,10 @@
-## Diagram klas (UML)
+## Diagram klas (UML) i opis programu
+
+Użytkownik uruchamia program, podaje wielkość planszy na jakiej chce grać w statki, z ograniczeniem do min=5 i max=25.
+Użytkownik umieszcza miny na polu przeciwnika podając liczby reprezentujące kolejno rząd i kolumnę.
+Następnie Umieszcza statki na swojej planszy.
+Naprzemiennie strzela bot i gracz, do momentu aż na jednej planszy wszystkie statki zostaną zatopione, wtedy wygrywa ten kto je zatopił.
+Strzał w minę lub postawienie na niej statku jest równoważne ze strzelaniem w kwadrat 3x3 z centrum w miejscu miny.
 
 ```mermaid
 classDiagram
