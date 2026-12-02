@@ -12,7 +12,7 @@ using namespace std;
 //int maksStatek(int Pole);
 int maksStatek(int x, int y);
 int miejsceNaStatki(int x, int nty=1);
-bool czyCosWOkolicy(int x, int y, int statek, int xPlansza, int yPlansza, Orientacja orientacja, Plansza* p);
+//bool czyCosWOkolicy(int x, int y, int statek, int xPlansza, int yPlansza, Orientacja orientacja, Plansza* p);
 
 int main()
 {
@@ -43,7 +43,7 @@ int main()
 
 
     //obliczenie liczby min i statków
-    int liczbaMin = ceil((xSize*ySize)/24);
+    int liczbaMin = ceil((xSize*ySize/24));
     std::cout << "Liczba Min: " << liczbaMin << endl;
     //int najwiekszyStatek = maksStatek(xSize*ySize);
     int najwiekszyStatek = maksStatek(xSize, ySize);
@@ -56,7 +56,8 @@ int main()
     Plansza player(xSize, ySize, liczbaMin, liczbaStatkow);
     Plansza bot(xSize, ySize, liczbaMin, liczbaStatkow);
 
-
+    cout << "MIN:" << liczbaMin << "   Statkow:" << liczbaStatkow << endl;
+    //_getch();
     int x,y; //zmienne do pobierania koordynatów od usera i bota;
     
     
@@ -64,37 +65,65 @@ int main()
     system("cls");
     for(int i=1; i <= liczbaMin; i++){
         do{
-        bot.wyswietl();
-        std::cout << "\nPodaj koordy " << i << " miny:";
-        cin >> x;
+        cout << "Plansza dla przeciwnika:\n";
+        bool incognitoMode = true;
+        bot.wyswietl(incognitoMode);
+        std::cout << "\nPodaj koordy " << i << " z "<< liczbaMin << " min:";
         cin >> y;
-        for(int j=0; j < i; j++){
-            if(bot.ileZapisanychJednostek() > j){
-                Jednostka* potencjalnaMina = bot.getJednostki(j);
-                int xJednostki = potencjalnaMina->getPozycjaX(0) + 1;
-                int yJednostki = potencjalnaMina->getPozycjaY(0) + 1;
-                if(potencjalnaMina->getTyp() == Jednostka::Typ::MINA && xJednostki == x && yJednostki == y){
-                     x = -1;
-                }
-            }
+        cin >> x;
+        if(!bot.dodajJednostke(new Mina(x-1,y-1))){//jak nie uda sie postawic jednostki no to petla az wkoncu stworzymy
+            x = -1;
         }
+        // for(int j=0; j < i; j++){
+        //     if(bot.ileZapisanychJednostek() > j){ //sprawdzamy kazda mine czy ona nie lezy w tym miejscu w ktorym akurat my chcemy postawic mine
+        //         Jednostka* potencjalnaMina = bot.getJednostki(j);
+        //         int xJednostki = potencjalnaMina->getPozycjaX(0) + 1;
+        //         int yJednostki = potencjalnaMina->getPozycjaY(0) + 1;
+        //         if(potencjalnaMina->getTyp() == Jednostka::Typ::MINA && xJednostki == x && yJednostki == y){
+        //              x = -1;
+        //         }
+        //     }
+        // }
         system("cls");
         }while(x< 1 || x > xSize || y< 1 || y > ySize);
 
-        bot.dodajJednostke(new Mina(x-1,y-1));
+        
+    }
+
+    //bot kladzie miny
+    for(int i=1; i <= liczbaMin; i++){
+        while(true){
+            x = rand() % xSize + 1;
+            y = rand() % ySize + 1;
+            if(player.dodajJednostke(new Mina(x-1,y-1))){
+                break;
+            }
+            // for(int j=0; j < i; j++){
+            //     if(bot.ileZapisanychJednostek() > j){
+            //         Jednostka* potencjalnaMina = bot.getJednostki(j);
+            //         int xJednostki = potencjalnaMina->getPozycjaX(0) + 1;
+            //         int yJednostki = potencjalnaMina->getPozycjaY(0) + 1;
+            //         if(potencjalnaMina->getTyp() == Jednostka::Typ::MINA && xJednostki == x && yJednostki == y){
+            //             x = -1;
+            //         }
+            //     }
+            // }
+        }
     }
 
 
     //wczytywanie od użytkownika położenia statków
     Orientacja orientacja = POZIOM;
-    int lStatkow=0, lStatkowProg=1;
+    int lStatkowDanegoRozmiaru=0, lStatkowProg=1;
     int aktualnaWielkoscStatku = najwiekszyStatek-lStatkowProg+1;
     system("cls");
     for(int i=1; i <= liczbaStatkow; i++){//petla az nie wpisze wszystkich statków
         while(true){//petla az nie poda dobrych koordów 
-        
             
-            player.wyswietl();
+            system("cls");
+            cout << "Twoja plansza:\n";
+            bool incognitoMode = false;      
+            player.wyswietl(incognitoMode);
 
             //wyswietlam jaki statek bedzie teraz postawiony na planszy
             std::cout << "\nAktualny statek:\n";
@@ -104,7 +133,7 @@ int main()
                     if(i==0)
                         std::cout <<"    ";
                     if(i==0){
-                        std::cout << "\033[30;48;5;58m" <<"#"<< "\033[0m";
+                        std::cout << "\033[96m" <<"#"<< "\033[0m";
                     }else{
                         std::cout << "\033[31m" << "#" << "\033[0m";
                     }
@@ -112,7 +141,7 @@ int main()
                         cout << endl;
                 }else{
                     if(i==0){
-                        std::cout << "    " << "\033[30;48;5;58m" <<"#"<< "\033[0m";
+                        std::cout << "    " << "\033[96m" <<"#"<< "\033[0m";
                     }else{
                         std::cout << "\033[31m" << "    #" << "\033[0m";
                     }
@@ -123,138 +152,183 @@ int main()
             }
 
             //wczytuje koordy lub obracanie
-            std::cout << "\n\nPodaj koordy(SPACJA) " << i << " statku lub obroc(R):";
+            std::cout << "\n\nPodaj koordy(SPACJA) " << i << " z " << liczbaStatkow << " statkow lub obroc(R):";
             int klawisz = _getch();
+
             if(klawisz == 'r'){
                 orientacja = (orientacja == POZIOM) ? PION : POZIOM;
             }
             else if(klawisz == ' '){
+
                 cout << "\nPodaj koordy:";
-                cin >> x;
                 cin >> y;
-                if(x>=1 && x <= xSize && y>=1 && y <= ySize ){
-                    if(!czyCosWOkolicy(x, y, aktualnaWielkoscStatku, xSize, ySize, orientacja, &player)){
-                        break;
-                    }
+                cin >> x;
+
+                if(player.dodajJednostke(new Statek(x-1,y-1,aktualnaWielkoscStatku ,orientacja))){
+                    break;
                 }
             }
-
-            system("cls");
         }
         
         system("cls");
-        player.dodajJednostke(new Statek(x-1,y-1,aktualnaWielkoscStatku ,orientacja));
-            lStatkow++;
-            if(lStatkow == lStatkowProg){
-                lStatkow = 0;
-                lStatkowProg++;    
-            }
-    }
-    
-
-
-    //bot kladzie graczowi miny;
-    for(int i=1; i <= liczbaMin; i++){
-        do{
-        x = rand()*123 % xSize + 1;
-        y = rand()*123 % ySize + 1;
-            for(int j=0; j < i; j++){
-                if(bot.ileZapisanychJednostek() > j){
-                    Jednostka* potencjalnaMina = bot.getJednostki(j);
-                    int xJednostki = potencjalnaMina->getPozycjaX(0) + 1;
-                    int yJednostki = potencjalnaMina->getPozycjaY(0) + 1;
-                    if(potencjalnaMina->getTyp() == Jednostka::Typ::MINA && xJednostki == x && yJednostki == y){
-                        x = -1;
-                    }
-                }
-            }
-        }while(x > 1);
-        player.dodajJednostke(new Mina(x-1,y-1));
+        
+        lStatkowDanegoRozmiaru++;
+        if(lStatkowDanegoRozmiaru == lStatkowProg){
+            lStatkowDanegoRozmiaru = 0;
+            lStatkowProg++;    
+        }
     }
     
     //bot kladzie statki
-    lStatkow=0, lStatkowProg=1;
+    lStatkowDanegoRozmiaru=0, lStatkowProg=1;
     aktualnaWielkoscStatku = najwiekszyStatek-lStatkowProg+1;
     cout << "Kladziemy Statki!\n";
-    Sleep(1000);
+    Sleep(400);
     for(int i=1; i <= liczbaStatkow; i++){
-        int lProb = 0;
-        while(true){
+        int lProb = 0;//Zabezpieczenie przed infinite zapetleniem
+        bool postawiony = false;
+        while(!postawiony){
             
             lProb++;
             aktualnaWielkoscStatku = najwiekszyStatek-lStatkowProg+1;
             
-            //wczytuje koordy lub obracanie
+            //wczytuje koordy i obracanie
             if(lProb < xSize*ySize*2){
-            orientacja = (rand()%2) ? PION : POZIOM;
-            x = rand() % xSize + 1;
-            y = rand() % ySize + 1;
+                orientacja = (rand()%2) ? PION : POZIOM;
+                x = rand() % xSize + 1;
+                y = rand() % ySize + 1;
             }
-            else{//jesli przekroczy liczbe prob to jazda wszystkie kratki pokolei i potem obracamy i znow jazda wszystkie kratki
-                for(int j=1; j<=xSize; j++){
-                    for(int g=1; g<=ySize; g++){
+            else{//jesli przekroczy liczbe prob to jazda wszystkie kratki pokolei i potem obracamy i znow jazda wszystkie kratki az wkoncu gdzies wsadzi ten statek
+                for(int j=1; j<=xSize && !postawiony; j++){
+                    for(int g=1; g<=ySize && !postawiony; g++){
                         x = j;
                         y = g;
-                        if(!czyCosWOkolicy(x, y, aktualnaWielkoscStatku, xSize, ySize, orientacja, &bot)){
-                            j = xSize + 1;
-                            g = ySize + 1;
+
+                        if(bot.dodajJednostke(new Statek(x-1,y-1,aktualnaWielkoscStatku ,POZIOM))){
+                            postawiony = true;
                         }
-                    }
-                }
-                if(czyCosWOkolicy(x, y, aktualnaWielkoscStatku, xSize, ySize, orientacja, &bot)){
-                    orientacja = (orientacja == PION) ? POZIOM : PION;
-                    for(int j=1; j<=xSize; j++){
-                        for(int g=1; g<=ySize; g++){
-                            x = j;
-                            y = g;
-                            if(!czyCosWOkolicy(x, y, aktualnaWielkoscStatku, xSize, ySize, orientacja, &bot)){
-                                j = xSize + 1;
-                                g = ySize + 1;
+                        if(!postawiony){
+                            if(bot.dodajJednostke(new Statek(x-1,y-1,aktualnaWielkoscStatku ,PION))){
+                                postawiony = true;
                             }
                         }
+                        
                     }
                 }
+                // if(czyCosWOkolicy(x, y, aktualnaWielkoscStatku, xSize, ySize, orientacja, &bot)){
+                //     orientacja = (orientacja == PION) ? POZIOM : PION;
+                //     for(int j=1; j<=xSize; j++){
+                //         for(int g=1; g<=ySize; g++){
+                //             x = j;
+                //             y = g;
+                //             if(!czyCosWOkolicy(x, y, aktualnaWielkoscStatku, xSize, ySize, orientacja, &bot)){
+                //                 j = xSize + 1;
+                //                 g = ySize + 1;
+                //             }
+                //         }
+                //     }
+                // }
             }
-            if(!czyCosWOkolicy(x, y, aktualnaWielkoscStatku, xSize, ySize, orientacja, &bot)){
-                break;
+            if(!postawiony){
+                if(bot.dodajJednostke(new Statek(x-1,y-1,aktualnaWielkoscStatku ,PION))){
+                    postawiony = true;
+                } 
             }
         }
         
-        bot.dodajJednostke(new Statek(x-1,y-1,aktualnaWielkoscStatku ,orientacja));
-            lStatkow++;
-            if(lStatkow == lStatkowProg){
-                lStatkow = 0;
-                lStatkowProg++;    
-            }
+        lStatkowDanegoRozmiaru++;
+        if(lStatkowDanegoRozmiaru == lStatkowProg){
+            lStatkowDanegoRozmiaru = 0;
+            lStatkowProg++;    
+        }
     }
+
     cout << "Polozylismy Statki!\n";
-    Sleep(1000);
+    Sleep(300);
 
     //wyswietlam efekt po wprowadzeniu pozycji
     system("cls");
-    cout << "Player: \n\n";   
-    player.wyswietl();
+    cout << "Player: \n\n";
+    bool incognitoMode = false;   
+    player.wyswietl(incognitoMode);
     cout << "Bot: \n\n";
-    bot.wyswietl();
+    incognitoMode = true;
+    bot.wyswietl(incognitoMode);
+
+    cout << "\nPlansze ulozone! (nacisnij dowolny przycisk)\n";
+    _getch();
 
     bool loopActive = true;
     while(loopActive){
-        cout << "\nPodaj koordy do strzału:";
-        cin >> x;
-        cin >> y;
-        if(x == -1){
-            loopActive = false;
+
+        //bot strzela
+        bool botStrzelil = false;
+        int lProb = 0;
+        while(!botStrzelil){
+            lProb++;
+            
+            if(lProb < xSize*ySize*2){
+                x = rand() % xSize + 1;
+                y = rand() % ySize + 1;
+            }
+            else{//jesli przekroczy liczbe prob to jazda wszystkie kratki pokolei i potem obracamy i znow jazda wszystkie kratki az wkoncu gdzies wsadzi ten statek
+                for(int j=1; j<=xSize && !botStrzelil; j++){
+                    for(int g=1; g<=ySize && !botStrzelil; g++){
+                        x = j;
+                        y = g;
+                        if(player.strzal(x,y)){
+                            botStrzelil = true;
+                        }
+                    }
+                }
+            }
+            if(!botStrzelil){
+                if(player.strzal(x,y)){
+                    botStrzelil = true;
+                } 
+            }
         }
-        bot.strzal(x,y);
+        if(player.czyPrzegrana()){
+            system("cls");
+            cout << "Player: \n\n";
+            bool incognitoMode = true;   
+            player.wyswietl(incognitoMode);
+            cout << "Bot: \n\n";
+            incognitoMode = false;
+            bot.wyswietl(incognitoMode);
+            cout << "\n\nKONIEC GRY!\nBot wygral.";
+            break;
+        }
+
         system("cls");
-        bot.wyswietl();
+        cout << "Player: \n\n";
+        bool incognitoMode = false;   
+        player.wyswietl(incognitoMode);
+        cout << "Bot: \n\n";
+        incognitoMode = true;
+        bot.wyswietl(incognitoMode);
+
+        cout << "\nPodaj koordy do strzału:";
+        cin >> y;
+        cin >> x;
+
+        bot.strzal(x,y);
+
         if(bot.czyPrzegrana()){
+            system("cls");
+            cout << "Player: \n\n";
+            bool incognitoMode = false;   
+            player.wyswietl(incognitoMode);
+            cout << "Bot: \n\n";
+            incognitoMode = true;
+            bot.wyswietl(incognitoMode);
             cout << "\n\nKONIEC GRY!\nPlayer wygral.";
             break;
         }
     }
 
     cout << "iughneiurgejrgejiogr";
+    _getch();
     return 0;
 }
 
@@ -294,31 +368,31 @@ int miejsceNaStatki(int x, int nty){
     return (x+2)*3*nty + miejsceNaStatki(x-1, nty+1);
 }
 
-bool czyCosWOkolicy(int x, int y,int statek, int xPlansza, int yPlansza, Orientacja orientacja, Plansza* p){
+// bool czyCosWOkolicy(int x, int y,int statek, int xPlansza, int yPlansza, Orientacja orientacja, Plansza* p){
     
-    int koniecX = x + (orientacja == POZIOM ? statek - 1 : 0);
-    int koniecY = y + (orientacja == PION ? statek - 1 : 0);
+//     int koniecX = x + (orientacja == POZIOM ? statek - 1 : 0);
+//     int koniecY = y + (orientacja == PION ? statek - 1 : 0);
 
-    if(koniecX > xPlansza || koniecY > yPlansza){
-        return true;
-    }
-    int xMin = max(1, x-1);
-    int yMin = max(1, y-1);
+//     if(koniecX > xPlansza || koniecY > yPlansza){
+//         return true;
+//     }
+//     int xMin = max(1, x-1);
+//     int yMin = max(1, y-1);
 
-    int xMax = (orientacja == POZIOM) ? x+statek : x + 1;
-    int yMax = (orientacja == PION) ? y+statek : y+1;
+//     int xMax = (orientacja == POZIOM) ? x+statek : x + 1;
+//     int yMax = (orientacja == PION) ? y+statek : y+1;
 
-    xMax = min(xMax, xPlansza);
-    yMax = min(yMax, yPlansza);
+//     xMax = min(xMax, xPlansza);
+//     yMax = min(yMax, yPlansza);
 
-    for(int j=xMin; j <= xMax; j++){
-        for(int g=yMin; g <= yMax; g++){
-            if(p->getKomorka(j,g) == STATEK){
-                return true;
+//     for(int j=xMin; j <= xMax; j++){
+//         for(int g=yMin; g <= yMax; g++){
+//             if(p->getKomorka(j,g) == STATEK){
+//                 return true;
                 
-            }
-        }
-    }
-    return false;
-}
+//             }
+//         }
+//     }
+//     return false;
+// }
 

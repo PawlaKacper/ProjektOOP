@@ -25,6 +25,7 @@ private:
         int koordy[2];
         Jednostka* jednostka;
     };
+    bool incognitoMode;
     const int wymiary_[2];
     Komorka **komorki_;
     Jednostka** jednostki_;
@@ -37,14 +38,17 @@ public:
     int szerokosc();
     int wysokosc();
     bool strzal(int x, int y);
-    void wyswietl();
-    void dodajJednostke(Jednostka* jednostka);
+    void wyswietl(bool incognitoMode);
+    bool dodajJednostke(Jednostka* jednostka);
     bool czyPrzegrana();
+    bool czyCosWOkolicy(Jednostka* jednostka);
     int ileZapisanychJednostek() const;
-    void dodajCiasnaKomorke(Jednostka* jednostka);
+    void dodajCiasnaKomorke(Jednostka* jednostka, int x, int y);
     Jednostka* getJednostki(int i) const;
     StanKomorki getKomorka(int x, int y);
     //int getKomorki(int x, int y);
+    Plansza(const Plansza&) = delete;
+    Plansza& operator=(const Plansza&) = delete;
     Plansza();
     Plansza(int xdim, int ydim, int Min, int Statki);
     ~Plansza();

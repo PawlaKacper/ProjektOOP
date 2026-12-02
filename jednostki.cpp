@@ -32,6 +32,7 @@ void Jednostka::setStan(int n, Jednostka::Stan stan){
 
 Jednostka::~Jednostka(){
     delete[] pozycje_;
+    delete[] stan_;
 }
 
 int Jednostka::getRozmiar(){
@@ -49,7 +50,7 @@ Mina::Typ Mina::getTyp() const{
     return MINA;
 }
 
-Orientacja Mina::getOrienacja() const{
+Orientacja Mina::getOrientacja() const{
     return PUNKT;
 }
 
@@ -68,7 +69,7 @@ Statek::Typ Statek::getTyp() const{
     return STATEK;
 }
 
-Orientacja Statek::getOrienacja() const{
+Orientacja Statek::getOrientacja() const{
     return orientacja_;
 }
 

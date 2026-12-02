@@ -41,7 +41,7 @@ class Jednostka
         int getPozycjaX(int n);
         int getPozycjaY(int n);
         void setPozycja(int x, int y, int n);
-        virtual Orientacja getOrienacja() const = 0;
+        virtual Orientacja getOrientacja() const = 0;
         virtual ~Jednostka();
         Jednostka(int x, int y, int rozmiar);
 };
@@ -49,7 +49,7 @@ class Jednostka
 class Mina:public Jednostka{
     public:
         Mina(int x, int y);
-        Orientacja getOrienacja() const override;
+        Orientacja getOrientacja() const override;
         Typ getTyp() const override;
 };
 
@@ -60,7 +60,7 @@ class Statek:public Jednostka{
     public:
         Statek(int x, int y, int rozmiar, Orientacja orientacja);
         Typ getTyp() const override;
-        Orientacja getOrienacja() const override;
+        Orientacja getOrientacja() const override;
         void zmienOrientacje();
 };
 
